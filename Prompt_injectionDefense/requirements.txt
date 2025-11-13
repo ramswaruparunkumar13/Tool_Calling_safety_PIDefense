@@ -1,0 +1,5 @@
+transformers>=4.44.0
+datasets>=3.0.0
+torch>=2.0.0
+pydantic>=2.6.0
+

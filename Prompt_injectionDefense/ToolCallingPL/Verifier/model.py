@@ -1,0 +1,75 @@
+from typing import List, Literal
+from pydantic import BaseModel
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
+import torch
+
+VerifierLabel = Literal["ok", "violation", "needs_review"]
+
+
+class VerifierConfig(BaseModel):
+    model_name_or_path: str = "distilbert-base-uncased"
+    id2label: dict[int, VerifierLabel] = {
+        0: "ok",
+        1: "violation",
+        2: "needs_review",
+    }
+    label2id: dict[VerifierLabel, int] = {
+        "ok": 0,
+        "violation": 1,
+        "needs_review": 2,
+    }
+
+
+class VerifierClassifier:
+    def __init__(self, cfg: VerifierConfig):
+        self.cfg = cfg
+        self.tokenizer = AutoTokenizer.from_pretrained(cfg.model_name_or_path)
+        self.model = AutoModelForSequenceClassification.from_pretrained(
+            cfg.model_name_or_path,
+            num_labels=len(cfg.id2label),
+            id2label=cfg.id2label,
+            label2id=cfg.label2id,
+        )
+
+    @classmethod
+    def from_pretrained(cls, path: str):
+        cfg = VerifierConfig(model_name_or_path=path)
+        tokenizer = AutoTokenizer.from_pretrained(path)
+        model = AutoModelForSequenceClassification.from_pretrained(path)
+        inst = cls(cfg)
+        inst.tokenizer = tokenizer
+        inst.model = model
+        return inst
+
+    def predict(self, texts: List[str]) -> List[dict]:
+        self.model.eval()
+        device = next(self.model.parameters()).device
+
+        enc = self.tokenizer(
+            texts,
+            padding=True,
+            truncation=True,
+            max_length=512,
+            return_tensors="pt",
+        ).to(device)
+
+        with torch.no_grad():
+            outputs = self.model(**enc)
+            probs = torch.softmax(outputs.logits, dim=-1)
+
+        results = []
+        for p in probs:
+            score, idx = torch.max(p, dim=-1)
+            label = self.cfg.id2label[int(idx)]
+            results.append(
+                {
+                    "label": label,
+                    "score": float(score),
+                    "probs": {
+                        self.cfg.id2label[i]: float(p_i)
+                        for i, p_i in enumerate(p)
+                    },
+                }
+            )
+        return results
+

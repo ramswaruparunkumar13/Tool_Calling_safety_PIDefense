@@ -250,5 +250,5 @@ This ensures all new tools inherit the same safety guarantees.
 
 ## 👥 Authors
 
-Originally developed by Ramswarup Arunkumar for Toshiba Research Europe and now generalised for broader use in AI safety and agentic workflows.
+Originally prototyped by Ramswarup Arunkumar in collaboration with Toshiba Research Europe and now generalised for broader use in AI safety and agentic workflows.
 

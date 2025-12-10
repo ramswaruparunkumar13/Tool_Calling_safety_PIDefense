@@ -5,7 +5,7 @@
 A modular, schema-driven safety harness for reliable LLM tool execution
 
 
-## 🚀Overview
+## Overview
 
 The*Tool-Calling Safety Pipeline is a production-ready framework that ensures reliable, auditable and safe execution of LLM agents that call external tools. It acts as a “safety membrane” around model-initiated actions, enforcing strict schemas, validating tool outputs, managing privilege boundaries, and detecting runtime anomalies.
 
@@ -240,15 +240,15 @@ This ensures all new tools inherit the same safety guarantees.
 
 
 
-## 📚 Roadmap
+##  Roadmap
 
-* 🔄 Add automatic self-healing for schema mismatch
-* 🪪 Add per-tool risk scoring
-* 🧩 Integration with OpenAI/Anthropic new tool interfaces
-* 🛡 LLM-side red-teaming dataset generation
+*  Add automatic self-healing for schema mismatch
+*  Add per-tool risk scoring
+*  Integration with OpenAI/Anthropic new tool interfaces
+*  LLM-side red-teaming dataset generation
 
 
-## 👥 Authors
+## Authors
 
 Originally prototyped by Ramswarup Arunkumar in collaboration with Toshiba Research Europe and now generalised for broader use in AI safety and agentic workflows.
 
